@@ -149,10 +149,10 @@ function draw(){
   ctx.font='bold 29px Arial';
   if(type==='hex' && $('showHex').checked){ctx.fillStyle=(luminance(v)>0.55)?'#172333':'#fff';ctx.fillText(v.toUpperCase(),x+cw/2,top+ch-26);}
   else if(type==='incolor'){ctx.fillStyle='#172333';ctx.fillText('Incolor',x+cw/2,top+ch/2+12);}
-  else {ctx.fillStyle='#687687';ctx.font='26px Arial';ctx.fillText('Sem dado',x+cw/2,top+ch/2+12);}
+  else if(type==='empty' && $('showHex').checked){ctx.fillStyle='#687687';ctx.font='26px Arial';ctx.fillText('Sem dado',x+cw/2,top+ch/2+12);}
  }
  ctx.textAlign='left';ctx.fillStyle='#526173';ctx.font='25px Arial';
- ctx.fillText(($('showHex').checked?'HEX = código da cor  •  ':'')+'Incolor = resultado sem coloração  •  Sem dado = campo não preenchido',left,H-55);
+ ctx.fillText(($('showHex').checked?'HEX = código da cor  •  ':'')+'Incolor = resultado sem coloração'+($('showHex').checked?'  •  Sem dado = campo não preenchido':''),left,H-55);
 }
 function luminance(hex){
  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));
