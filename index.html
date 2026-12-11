@@ -152,7 +152,7 @@ function draw(){
   else if(type==='empty'){ctx.fillStyle='#687687';ctx.font='26px Arial';ctx.fillText('Sem dado',x+cw/2,top+ch/2+12);}
  }
  ctx.textAlign='left';ctx.fillStyle='#526173';ctx.font='25px Arial';
- ctx.fillText(($('showHex').checked?'HEX = código da cor  •  ':'')+'Incolor = resultado sem coloração'+($('showHex').checked?'  •  Sem dado = campo não preenchido':''),left,H-55);
+ ctx.fillText(($('showHex').checked?'HEX = código da cor  •  ':'')+'Incolor = resultado sem coloração  •  Sem dado = campo não preenchido',left,H-55);
 }
 function luminance(hex){
  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));
@@ -160,6 +160,7 @@ function luminance(hex){
 }
 ['indicator','student','date'].forEach(id=>$(id).addEventListener('input',render));
 function render(){draw();valid();}
+$('showHex').addEventListener('change',render);
 $('clear').addEventListener('click',()=>{
  if(!confirm('Tem certeza de que deseja apagar todos os dados preenchidos?'))return;
  $('indicator').value='';$('student').value='';$('date').value='';
