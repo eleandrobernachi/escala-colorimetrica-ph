@@ -70,7 +70,6 @@ footer{color:#667587;font-size:.8rem;text-align:center;padding:12px}
 </section>
 <section class="panel" aria-labelledby="preview-title">
 <h2 id="preview-title">Prévia da arte final</h2>
-<label style="display:flex;align-items:center;gap:9px;font-weight:500;margin:0 0 14px"><input id="showHex" type="checkbox" checked style="width:18px;height:18px"> Exibir códigos HEX na arte final</label>
 <div class="preview-wrap"><canvas id="preview" width="2600" height="930" aria-label="Prévia da escala colorimétrica de pH"></canvas></div>
 <p class="help">A prévia é atualizada automaticamente. A imagem exportada contém somente a escala, sem os campos e botões do formulário.</p>
 <div class="actions">
@@ -147,12 +146,12 @@ function draw(){
   ctx.strokeStyle='#667586';ctx.lineWidth=3;ctx.strokeRect(x,top,cw,ch);
   ctx.fillStyle='#172333';ctx.font='bold 48px Arial';ctx.fillText('pH '+(i+1),x+cw/2,top+ch+72);
   ctx.font='bold 29px Arial';
-  if(type==='hex' && $('showHex').checked){ctx.fillStyle=(luminance(v)>0.55)?'#172333':'#fff';ctx.fillText(v.toUpperCase(),x+cw/2,top+ch-26);}
+  if(type==='hex'){ctx.fillStyle=(luminance(v)>0.55)?'#172333':'#fff';ctx.fillText(v.toUpperCase(),x+cw/2,top+ch-26);}
   else if(type==='incolor'){ctx.fillStyle='#172333';ctx.fillText('Incolor',x+cw/2,top+ch/2+12);}
   else if(type==='empty'){ctx.fillStyle='#687687';ctx.font='26px Arial';ctx.fillText('Sem dado',x+cw/2,top+ch/2+12);}
  }
  ctx.textAlign='left';ctx.fillStyle='#526173';ctx.font='25px Arial';
- ctx.fillText(($('showHex').checked?'HEX = código da cor  •  ':'')+'Incolor = resultado sem coloração  •  Sem dado = campo não preenchido',left,H-55);
+ ctx.fillText('HEX = código da cor  •  Incolor = resultado sem coloração  •  Sem dado = campo não preenchido',left,H-55);
 }
 function luminance(hex){
  const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));
@@ -160,7 +159,6 @@ function luminance(hex){
 }
 ['indicator','student','date'].forEach(id=>$(id).addEventListener('input',render));
 function render(){draw();valid();}
-$('showHex').addEventListener('change',render);
 $('clear').addEventListener('click',()=>{
  if(!confirm('Tem certeza de que deseja apagar todos os dados preenchidos?'))return;
  $('indicator').value='';$('student').value='';$('date').value='';
