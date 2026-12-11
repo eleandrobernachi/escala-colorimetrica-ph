@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Crie e exporte escalas colorimétricas de pH com indicadores naturais.">
+<title>Escala colorimétrica de pH</title>
+<style>
+:root{font-family:Arial,Helvetica,sans-serif;color:#182230;background:#f3f6fa;font-synthesis:none}
+*{box-sizing:border-box}
+body{margin:0;padding:24px}
+main{max-width:1120px;margin:auto}
+header{margin:0 0 22px}
+h1{font-size:clamp(1.55rem,3vw,2.15rem);margin:0 0 8px}
+header p{color:#536273;margin:0;line-height:1.5}
+.panel{background:#fff;border:1px solid #dce3eb;border-radius:14px;padding:22px;margin:16px 0;box-shadow:0 3px 14px #172b4d0a}
+h2{font-size:1.12rem;margin:0 0 16px}
+.meta{display:grid;grid-template-columns:2fr 1.4fr 1fr;gap:14px}
+label{display:block;font-weight:650;font-size:.92rem;margin-bottom:7px}
+input[type=text],input[type=date]{width:100%;min-width:0;border:1px solid #bdc8d5;border-radius:8px;padding:11px 12px;font:inherit;background:#fff;color:#182230}
+input:focus{outline:3px solid #b9d8ff;border-color:#2875c7}
+.help{font-size:.85rem;color:#5a6878;line-height:1.5;margin:10px 0 0}
+.ph-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ph-item{border:1px solid #e0e6ed;border-radius:10px;padding:12px;min-width:0}
+.ph-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+.ph-top strong{font-size:1rem}
+.swatch{width:30px;height:30px;border:1px solid #9aa7b5;border-radius:6px;flex:none;background:#fff}
+.ph-item input[type=text]{padding:9px 10px;font-size:.9rem}
+.color-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+input[type=color]{width:38px;height:32px;padding:2px;border:1px solid #bdc8d5;border-radius:6px;background:white;cursor:pointer}
+.color-row small{color:#647386;font-size:.78rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{border:0;border-radius:9px;padding:11px 17px;font:inherit;font-weight:650;cursor:pointer}
+button:focus-visible{outline:3px solid #8bbcff;outline-offset:2px}
+.primary{background:#1769aa;color:white}
+.secondary{background:#e9f1f8;color:#17496f}
+.danger{background:#fff0ef;color:#9c3028}
+button:disabled{opacity:.45;cursor:not-allowed}
+.error{color:#b42318;font-size:.85rem;min-height:1.2em;margin-top:5px}
+.preview-wrap{overflow-x:auto;border:1px solid #e0e6ed;border-radius:10px;padding:12px;background:#fafbfd}
+#preview{display:block;width:100%;height:auto;min-width:650px}
+.privacy{font-size:.86rem;color:#536273;line-height:1.5}
+footer{color:#667587;font-size:.8rem;text-align:center;padding:12px}
+@media(max-width:760px){body{padding:14px}.panel{padding:16px}.meta{grid-template-columns:1fr 1fr}.meta>div:first-child{grid-column:1/-1}.ph-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:390px){.ph-grid{grid-template-columns:1fr 1fr;gap:8px}.ph-item{padding:9px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Gerador de escala colorimétrica de pH</h1>
+<p>Registre as cores observadas para cada valor de pH e monte uma escala para compartilhar ou imprimir.</p>
+</header>
+<section class="panel" aria-labelledby="ident-title">
+<h2 id="ident-title">Identificação do experimento</h2>
+<div class="meta">
+<div><label for="indicator">Nome do indicador natural</label><input id="indicator" type="text" placeholder="Ex.: extrato de repolho roxo" maxlength="90"></div>
+<div><label for="student">Aluno ou equipe</label><input id="student" type="text" placeholder="Nome do aluno ou equipe" maxlength="100"></div>
+<div><label for="date">Data do experimento</label><input id="date" type="date"></div>
+</div>
+</section>
+<section class="panel" aria-labelledby="colors-title">
+<h2 id="colors-title">Cores observadas por valor de pH</h2>
+<p class="help">Preencha os valores na ordem que desejar. Digite um código HEX (por exemplo, #A34BC8), escreva exatamente <strong>Incolor</strong> ou deixe o campo vazio se não houver resultado. O seletor de cor ajuda a escolher uma cor e preenche o código HEX.</p>
+<div id="phGrid" class="ph-grid"></div>
+<div id="validation" class="error" role="status" aria-live="polite"></div>
+<div class="actions">
+<button id="clear" class="danger" type="button">Limpar formulário</button>
+</div>
+</section>
+<section class="panel" aria-labelledby="preview-title">
+<h2 id="preview-title">Prévia da arte final</h2>
+<div class="preview-wrap"><canvas id="preview" width="2600" height="930" aria-label="Prévia da escala colorimétrica de pH"></canvas></div>
+<p class="help">A prévia é atualizada automaticamente. A imagem exportada contém somente a escala, sem os campos e botões do formulário.</p>
+<div class="actions">
+<button id="png" class="primary" type="button">Baixar imagem PNG</button>
+<button id="pdf" class="secondary" type="button">Gerar PDF A4 paisagem</button>
+</div>
+</section>
+<section class="panel privacy">
+<strong>Privacidade:</strong> os dados são processados somente neste navegador. Não há cadastro, envio de dados, histórico ou armazenamento remoto. Ao recarregar ou fechar a página, os dados preenchidos serão perdidos.
+</section>
+<footer>Escala colorimétrica de pH · Ferramenta educativa</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const grid=$('phGrid');
+const values=Array(13).fill('');
+const colorInputs=[];
+for(let p=1;p<=13;p++){
+ const item=document.createElement('div'); item.className='ph-item';
+ const top=document.createElement('div');top.className='ph-top';
+ const label=document.createElement('strong');label.textContent='pH '+p;
+ const swatch=document.createElement('span');swatch.className='swatch';swatch.setAttribute('aria-label','Amostra da cor para pH '+p);
+ top.append(label,swatch);
+ const input=document.createElement('input');input.type='text';input.id='ph'+p;input.placeholder='#RRGGBB ou Incolor';input.autocomplete='off';input.setAttribute('aria-label','Cor para pH '+p);
+ const row=document.createElement('div');row.className='color-row';
+ const picker=document.createElement('input');picker.type='color';picker.value='#ffffff';picker.setAttribute('aria-label','Selecionar cor para pH '+p);
+ const hint=document.createElement('small');hint.textContent='Selecionar cor';
+ row.append(picker,hint);item.append(top,input,row);grid.append(item);
+ colorInputs.push({input,picker,swatch,p});
+ input.addEventListener('input',()=>{values[p-1]=input.value.trim();syncItem(p-1);render();});
+ picker.addEventListener('input',()=>{input.value=picker.value.toUpperCase();values[p-1]=input.value;syncItem(p-1);$('validation').textContent='';render();});
+}
+function classify(v){
+ if(!v)return 'empty';
+ if(/^incolor$/i.test(v))return 'incolor';
+ if(/^#[0-9a-fA-F]{6}$/.test(v))return 'hex';
+ return 'invalid';
+}
+function syncItem(i){
+ const {input,picker,swatch}=colorInputs[i],v=values[i],type=classify(v);
+ swatch.style.background=type==='hex'?v:'#fff';
+ swatch.style.backgroundImage=type==='incolor'?'repeating-linear-gradient(135deg,#fff 0,#fff 5px,#aab4c0 5px,#aab4c0 7px)':'none';
+ if(type==='hex')picker.value=v;
+ input.setAttribute('aria-invalid',type==='invalid'?'true':'false');
+}
+function getData(){
+ return {indicator:$('indicator').value.trim(),student:$('student').value.trim(),date:$('date').value,values:values.slice()};
+}
+function valid(){
+ let bad=[];
+ values.forEach((v,i)=>{if(classify(v)==='invalid')bad.push(i+1);});
+ $('validation').textContent=bad.length?'Confira os campos de pH '+bad.join(', ')+'. Use #RRGGBB, “Incolor” ou deixe vazio.':'';
+ return bad.length===0;
+}
+function draw(){
+ const c=$('preview'),ctx=c.getContext('2d'),d=getData(),W=c.width,H=c.height;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#182230';ctx.textAlign='center';ctx.font='bold 68px Arial';
+ ctx.fillText('Escala de pH — '+(d.indicator||'Nome do indicador'),W/2,112);
+ ctx.font='34px Arial';ctx.fillStyle='#465568';
+ const info=[d.student?'Aluno/equipe: '+d.student:'Aluno/equipe: não informado',d.date?'Data: '+d.date.split('-').reverse().join('/'):'Data: não informada'].join('     •     ');
+ ctx.fillText(info,W/2,180);
+ const left=95,top=270,totalW=W-190,gap=12,cw=(totalW-gap*12)/13,ch=410;
+ for(let i=0;i<13;i++){
+  const x=left+i*(cw+gap),v=d.values[i],type=classify(v);
+  ctx.fillStyle='#f4f6f8';ctx.fillRect(x,top,cw,ch);
+  if(type==='hex'){ctx.fillStyle=v;ctx.fillRect(x,top,cw,ch);}
+  else if(type==='incolor'){
+   ctx.fillStyle='#fff';ctx.fillRect(x,top,cw,ch);
+   ctx.save();ctx.beginPath();ctx.rect(x,top,cw,ch);ctx.clip();ctx.strokeStyle='#b5c0cc';ctx.lineWidth=8;
+   for(let k=-ch;k<cw+ch;k+=38){ctx.beginPath();ctx.moveTo(x+k,top+ch);ctx.lineTo(x+k+ch,top);ctx.stroke();}
+   ctx.restore();
+  }
+  ctx.strokeStyle='#667586';ctx.lineWidth=3;ctx.strokeRect(x,top,cw,ch);
+  ctx.fillStyle='#172333';ctx.font='bold 48px Arial';ctx.fillText('pH '+(i+1),x+cw/2,top+ch+72);
+  ctx.font='bold 29px Arial';
+  if(type==='hex'){ctx.fillStyle=(luminance(v)>0.55)?'#172333':'#fff';ctx.fillText(v.toUpperCase(),x+cw/2,top+ch-26);}
+  else if(type==='incolor'){ctx.fillStyle='#172333';ctx.fillText('Incolor',x+cw/2,top+ch/2+12);}
+  else {ctx.fillStyle='#687687';ctx.font='26px Arial';ctx.fillText('Sem dado',x+cw/2,top+ch/2+12);}
+ }
+ ctx.textAlign='left';ctx.fillStyle='#526173';ctx.font='25px Arial';
+ ctx.fillText('HEX = código da cor  •  Incolor = resultado sem coloração  •  Sem dado = campo não preenchido',left,H-55);
+}
+function luminance(hex){
+ const rgb=hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4));
+ return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+}
+['indicator','student','date'].forEach(id=>$(id).addEventListener('input',render));
+function render(){draw();valid();}
+$('clear').addEventListener('click',()=>{
+ if(!confirm('Tem certeza de que deseja apagar todos os dados preenchidos?'))return;
+ $('indicator').value='';$('student').value='';$('date').value='';
+ values.fill('');
+ colorInputs.forEach(({input,picker},i)=>{input.value='';picker.value='#ffffff';syncItem(i);});
+ $('validation').textContent='';render();
+});
+$('png').addEventListener('click',()=>{
+ if(!valid())return;
+ const a=document.createElement('a');a.download='escala-colorimetrica-ph.png';a.href=$('preview').toDataURL('image/png');a.click();
+});
+$('pdf').addEventListener('click',()=>{
+ if(!valid())return;
+ const data=$('preview').toDataURL('image/png');
+ const w=window.open('','_blank');
+ if(!w){alert('O navegador bloqueou a janela de impressão. Permita pop-ups para este site e tente novamente.');return;}
+ w.document.write('<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Escala colorimétrica de pH</title><style>@page{size:A4 landscape;margin:8mm}html,body{margin:0;padding:0}img{display:block;width:100%;height:auto;max-height:190mm;object-fit:contain}body{display:flex;align-items:center;justify-content:center;min-height:100vh}@media screen{body{background:#e8edf2;padding:20px}img{background:#fff;box-shadow:0 2px 12px #0002}}</style></head><body><img src="'+data+'" alt="Escala colorimétrica de pH"><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>');
+ w.document.close();
+});
+$('date').value=new Date().toLocaleDateString('en-CA');
+colorInputs.forEach((_,i)=>syncItem(i));
+render();
+</script>
+</body>
+</html>
